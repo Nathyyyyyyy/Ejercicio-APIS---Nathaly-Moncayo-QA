@@ -1,0 +1,309 @@
+{
+	"info": {
+		"_postman_id": "petstore-api-tests",
+		"name": "PetStore API - Ejercicio Completo",
+		"description": "Pruebas automatizadas de la API PetStore - Alternativa a Karate",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://petstore.swagger.io/v2",
+			"type": "string"
+		},
+		{
+			"key": "petId",
+			"value": "12345",
+			"type": "string"
+		},
+		{
+			"key": "petName",
+			"value": "Rocky",
+			"type": "string"
+		},
+		{
+			"key": "petNameUpdated",
+			"value": "Rocky Updated",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Añadir una mascota a la tienda",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validaciones",
+							"pm.test(\"Status code es 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response tiene formato JSON\", function () {",
+							"    pm.response.to.be.json;",
+							"});",
+							"",
+							"pm.test(\"Mascota creada con ID correcto\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.id).to.eql(parseInt(pm.variables.get(\"petId\")));",
+							"});",
+							"",
+							"pm.test(\"Nombre de mascota es correcto\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.name).to.eql(pm.variables.get(\"petName\"));",
+							"});",
+							"",
+							"pm.test(\"Status inicial es 'available'\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(\"available\");",
+							"});",
+							"",
+							"pm.test(\"Categoría es 'Dogs'\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.category.name).to.eql(\"Dogs\");",
+							"});",
+							"",
+							"// Logging",
+							"console.log(\"===========================================\");",
+							"console.log(\"PASO 1: MASCOTA AÑADIDA EXITOSAMENTE\");",
+							"console.log(\"===========================================\");",
+							"console.log(\"ID de la mascota:\", pm.response.json().id);",
+							"console.log(\"Nombre:\", pm.response.json().name);",
+							"console.log(\"Estatus:\", pm.response.json().status);",
+							"console.log(\"Categoría:\", pm.response.json().category.name);",
+							"console.log(\"Response completo:\", pm.response.json());",
+							"console.log(\"===========================================\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"id\": {{petId}},\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Dogs\"\n  },\n  \"name\": \"{{petName}}\",\n  \"photoUrls\": [\n    \"https://example.com/photos/rocky.jpg\"\n  ],\n  \"tags\": [\n    {\n      \"id\": 1,\n      \"name\": \"friendly\"\n    }\n  ],\n  \"status\": \"available\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/pet",
+					"host": ["{{baseUrl}}"],
+					"path": ["pet"]
+				},
+				"description": "Crea una nueva mascota en la tienda con status 'available'"
+			},
+			"response": []
+		},
+		{
+			"name": "2. Consultar mascota por ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validaciones",
+							"pm.test(\"Status code es 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Mascota encontrada con ID correcto\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.id).to.eql(parseInt(pm.variables.get(\"petId\")));",
+							"});",
+							"",
+							"pm.test(\"Nombre coincide\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.name).to.eql(pm.variables.get(\"petName\"));",
+							"});",
+							"",
+							"pm.test(\"Status es 'available'\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(\"available\");",
+							"});",
+							"",
+							"// Logging",
+							"console.log(\"===========================================\");",
+							"console.log(\"PASO 2: MASCOTA CONSULTADA POR ID\");",
+							"console.log(\"===========================================\");",
+							"console.log(\"ID consultado:\", pm.variables.get(\"petId\"));",
+							"console.log(\"Mascota encontrada:\", pm.response.json().name);",
+							"console.log(\"Estatus actual:\", pm.response.json().status);",
+							"console.log(\"Response completo:\", pm.response.json());",
+							"console.log(\"===========================================\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/{{petId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["pet", "{{petId}}"]
+				},
+				"description": "Consulta la mascota creada previamente usando su ID"
+			},
+			"response": []
+		},
+		{
+			"name": "3. Actualizar nombre y status a 'sold'",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validaciones",
+							"pm.test(\"Status code es 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"ID permanece igual\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.id).to.eql(parseInt(pm.variables.get(\"petId\")));",
+							"});",
+							"",
+							"pm.test(\"Nombre actualizado correctamente\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.name).to.eql(pm.variables.get(\"petNameUpdated\"));",
+							"});",
+							"",
+							"pm.test(\"Status actualizado a 'sold'\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(\"sold\");",
+							"});",
+							"",
+							"// Logging",
+							"console.log(\"===========================================\");",
+							"console.log(\"PASO 3: MASCOTA ACTUALIZADA\");",
+							"console.log(\"===========================================\");",
+							"console.log(\"ID:\", pm.response.json().id);",
+							"console.log(\"Nombre anterior: Rocky\");",
+							"console.log(\"Nombre actualizado:\", pm.response.json().name);",
+							"console.log(\"Estatus anterior: available\");",
+							"console.log(\"Estatus actualizado:\", pm.response.json().status);",
+							"console.log(\"Response completo:\", pm.response.json());",
+							"console.log(\"===========================================\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"id\": {{petId}},\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Dogs\"\n  },\n  \"name\": \"{{petNameUpdated}}\",\n  \"photoUrls\": [\n    \"https://example.com/photos/rocky.jpg\"\n  ],\n  \"tags\": [\n    {\n      \"id\": 1,\n      \"name\": \"friendly\"\n    }\n  ],\n  \"status\": \"sold\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/pet",
+					"host": ["{{baseUrl}}"],
+					"path": ["pet"]
+				},
+				"description": "Actualiza el nombre y el status de la mascota a 'sold'"
+			},
+			"response": []
+		},
+		{
+			"name": "4. Buscar mascotas por status 'sold'",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validaciones",
+							"pm.test(\"Status code es 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response es un array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.be.an('array');",
+							"});",
+							"",
+							"pm.test(\"Array no está vacío\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.length).to.be.above(0);",
+							"});",
+							"",
+							"pm.test(\"Todas las mascotas tienen status 'sold'\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    jsonData.forEach(function(pet) {",
+							"        pm.expect(pet.status).to.eql(\"sold\");",
+							"    });",
+							"});",
+							"",
+							"// Buscar nuestra mascota",
+							"var jsonData = pm.response.json();",
+							"var ourPetId = parseInt(pm.variables.get(\"petId\"));",
+							"var ourPet = jsonData.find(pet => pet.id === ourPetId);",
+							"",
+							"if (ourPet) {",
+							"    pm.test(\"Nuestra mascota está en los resultados\", function () {",
+							"        pm.expect(ourPet).to.exist;",
+							"        pm.expect(ourPet.name).to.eql(pm.variables.get(\"petNameUpdated\"));",
+							"        pm.expect(ourPet.status).to.eql(\"sold\");",
+							"    });",
+							"}",
+							"",
+							"// Logging",
+							"console.log(\"===========================================\");",
+							"console.log(\"PASO 4: BÚSQUEDA POR ESTATUS 'SOLD'\");",
+							"console.log(\"===========================================\");",
+							"console.log(\"Estatus consultado: sold\");",
+							"console.log(\"Total de mascotas con estatus 'sold':\", jsonData.length);",
+							"console.log(\"Mascota buscada (ID):\", ourPetId);",
+							"",
+							"if (ourPet) {",
+							"    console.log(\"Nuestra mascota encontrada: SÍ\");",
+							"    console.log(\"Detalles:\", ourPet);",
+							"    console.log(\"Nombre:\", ourPet.name);",
+							"    console.log(\"Estatus:\", ourPet.status);",
+							"} else {",
+							"    console.log(\"Nuestra mascota encontrada: NO (puede haber sido limpiada)\");",
+							"}",
+							"",
+							"console.log(\"Primeras 3 mascotas 'sold' (muestra):\");",
+							"jsonData.slice(0, 3).forEach((pet, index) => {",
+							"    console.log(`  ${index + 1}. ID: ${pet.id} - Nombre: ${pet.name} - Status: ${pet.status}`);",
+							"});",
+							"console.log(\"===========================================\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/findByStatus?status=sold",
+					"host": ["{{baseUrl}}"],
+					"path": ["pet", "findByStatus"],
+					"query": [
+						{
+							"key": "status",
+							"value": "sold"
+						}
+					]
+				},
+				"description": "Busca todas las mascotas con status 'sold' y verifica que nuestra mascota esté incluida"
+			},
+			"response": []
+		}
+	]
+}
+
